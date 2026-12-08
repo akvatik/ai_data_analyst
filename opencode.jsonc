@@ -1,0 +1,42 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "knowledge": {
+      "type": "local",
+      "command": [
+        "./.venv/Scripts/knowledge-mcp.exe"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    },
+    "data": {
+      "type": "local",
+      "command": [
+        "./.venv/Scripts/data-mcp.exe"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    },
+    "notebook": {
+      "type": "local",
+      "command": [
+        "./.venv/Scripts/notebook-mcp.exe"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    }
+  },
+  "permission": {
+    "*": "deny",
+    "skill": "allow",
+    "read": {
+      "*": "deny",
+      ".opencode/skills/*/references/*": "allow",
+      ".opencode/skills/*/scripts/*": "allow",
+      ".opencode/skills/*/templates/*": "allow"
+    },
+    "knowledge_*": "allow",
+    "data_*": "allow",
+    "notebook_build_notebook": "allow"
+  }
+}

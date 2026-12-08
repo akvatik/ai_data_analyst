@@ -1,0 +1,9 @@
+.tooling/
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+state/*
+!state/.gitkeep
+.env
+*.egg-info/

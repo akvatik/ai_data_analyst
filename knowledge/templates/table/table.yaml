@@ -1,0 +1,34 @@
+id:
+type: table
+name:
+description:
+domain:
+category:
+tags: []
+aliases: []
+status:
+version:
+created_at:
+updated_at:
+source:
+relations: []
+applicability: []
+concept:
+history:
+  - version:
+    date:
+    summary:
+grain:
+data_source:
+storage_type:
+primary_key: []
+unique_keys: []
+partition_by: []
+columns:
+  - name:
+    data_type:
+    nullable:
+    description:
+recommendations: []
+constraints: []
+verified_at:
