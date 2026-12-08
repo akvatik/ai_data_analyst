@@ -9,11 +9,11 @@
 ### Тестирование
 
 ```powershell
-uv sync --locked --extra runtime
+uv sync --locked
 $env:OPENCODE_TEST_BIN = (Get-Command opencode).Source
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Для OPENCODE_TEST_BIN предпочтителен путь к исполняемому бинарнику opencode.exe. Тест нативного обнаружения использует временный каталог. Без OpenCode пропускается эта интеграционная проверка. Без ipykernel пропускается только запуск реального ядра. Базовые тесты работают после uv sync --locked. Для просмотра списка ядер используйте `.\.venv\Scripts\jupyter-kernelspec.exe list` после установки runtime.
+Для OPENCODE_TEST_BIN предпочтителен путь к исполняемому бинарнику opencode.exe. Интеграционные тесты используют временный каталог и локальный тестовый HTTP-сервер. Без OpenCode пропускаются проверки нативных инструментов. Конфигурация путей для OpenCode рассчитана на запуск из корня Git-репозитория.
 
 Служебное состояние OpenCode и зависимости uv локальны для установки. Для доступа к сети при первой установке требуются разрешения среды. [Установка uv](https://docs.astral.sh/uv/getting-started/installation/) · [OpenCode 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6)

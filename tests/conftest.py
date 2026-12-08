@@ -14,7 +14,7 @@ FOLDERS = {"table": "knowledge/tables", "domain": "knowledge/domain-context",
 def root(tmp_path, monkeypatch):
     for folder in [*FOLDERS.values(), "config"]:
         (tmp_path / folder).mkdir(parents=True)
-    (tmp_path / "config/sources.yaml").write_text("sources: {}", "utf-8")
+    (tmp_path / "config/catalogs.yaml").write_text("catalogs: {}", "utf-8")
     monkeypatch.setenv("AI_ANALYST_ROOT", str(tmp_path))
     return tmp_path
 

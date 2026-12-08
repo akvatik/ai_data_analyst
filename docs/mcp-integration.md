@@ -1,6 +1,6 @@
 # Интеграция MCP с OpenCode
 
-Проектная конфигурация рассчитана на OpenCode 1.19.6 для Windows. После uv sync --locked в .venv/Scripts появляются три исполняемых файла. OpenCode запускает их из корня проекта, обмениваясь сообщениями STDIO официального Python SDK. Команда `opencode mcp list` должна показать три соединения. Для диагностики пустого каталога вызовите get_catalog_overview.
+Проектная конфигурация рассчитана на OpenCode 1.19.6 для Windows. После `uv sync --locked` в .venv/Scripts доступны команды двух серверов. OpenCode запускает их из корня Git-репозитория по STDIO официального Python SDK. Команда `opencode mcp list` показывает соединения knowledge и metadata.
 
 | Сервер | Инструмент | Результат |
 | --- | --- | --- |
@@ -11,11 +11,11 @@
 | knowledge | list_knowledge_domains | Области с видимыми знаниями |
 | knowledge | get_catalog_overview | Состав, статусы и число конфликтов |
 | knowledge | retrieve_context | Маршрут, кандидаты, связи, конфликты и ограниченное раскрытие |
-| data | get_source_metadata | Метаданные доступного источника |
-| data | get_table_schema | Схема разрешённой таблицы |
-| data | execute_approved_query | Результат зарегистрированного запроса |
-| notebook | build_notebook | Путь проверенного файла, число ячеек и источники |
+| metadata | list_catalog_tables | Технические карточки доступных таблиц постранично |
+| metadata | search_catalog_tables | Поиск по имени, полному имени и описанию |
+| metadata | get_table_schema | Техническая структура по ID объекта каталога |
+| metadata | get_catalog_overview | Каталоги и доступные пространства имён |
 
-В OpenCode перед именем инструмента добавляется имя сервера с подчёркиванием. Notebook MCP имеет отдельное право записи артефактов. Ошибки входных контрактов MCP маркируются как ошибки инструментов. Data MCP возвращает структурированный код ошибки для отсутствующего источника, запрета доступа, недоступного адаптера и сбоя драйвера.
+В OpenCode перед именем инструмента добавляется имя сервера с подчёркиванием. `knowledge_get_catalog_overview` показывает состояние реестра знаний. `metadata_get_catalog_overview` показывает подключения Data Catalog и их пространства имён. Metadata MCP возвращает структурированные ошибки конфигурации, доступности адаптера и схемы ответа.
 
-Для отключения Data MCP установите enabled равным false в его записи. Поставщика LLM пользователь выбирает в OpenCode. Параметры проектного файла проверялись по документации **того же тега**, поскольку у OpenCode V2 другой формат конфигурации. [Локальные MCP](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/web/src/content/docs/mcp-servers.mdx) · [SDK Python](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x)
+Поставщика LLM пользователь выбирает в OpenCode. Проект использует формат конфигурации OpenCode V1. [Локальные MCP](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/web/src/content/docs/mcp-servers.mdx) · [SDK Python](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x)

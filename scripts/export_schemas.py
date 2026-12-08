@@ -3,12 +3,11 @@ import json
 from pathlib import Path
 
 from ai_data_analyst.models import MODELS
-from ai_data_analyst.notebooks.builder import Plan
 
 root = Path(__file__).resolve().parents[1]
 folder = root / "knowledge/schemas"
 folder.mkdir(exist_ok=True)
-for kind, model in dict(MODELS, **{"notebook-plan": Plan}).items():
+for kind, model in MODELS.items():
     schema = model.model_json_schema()
     if kind == "skill":
         for key in ("name", "description"):

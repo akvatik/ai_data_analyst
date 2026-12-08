@@ -9,18 +9,10 @@
       "enabled": true,
       "timeout": 30000
     },
-    "data": {
+    "metadata": {
       "type": "local",
       "command": [
-        "./.venv/Scripts/data-mcp.exe"
-      ],
-      "enabled": true,
-      "timeout": 30000
-    },
-    "notebook": {
-      "type": "local",
-      "command": [
-        "./.venv/Scripts/notebook-mcp.exe"
+        "./.venv/Scripts/metadata-mcp.exe"
       ],
       "enabled": true,
       "timeout": 30000
@@ -31,12 +23,21 @@
     "skill": "allow",
     "read": {
       "*": "deny",
+      "notebooks": "allow",
+      "notebooks/*": "allow",
       ".opencode/skills/*/references/*": "allow",
       ".opencode/skills/*/scripts/*": "allow",
       ".opencode/skills/*/templates/*": "allow"
     },
+    "edit": {
+      "*": "deny",
+      "notebooks/*.ipynb": "allow"
+    },
+    "bash": {
+      "*": "deny",
+      "./.venv/Scripts/analyst.exe notebook validate notebooks": "allow"
+    },
     "knowledge_*": "allow",
-    "data_*": "allow",
-    "notebook_build_notebook": "allow"
+    "metadata_*": "allow"
   }
 }

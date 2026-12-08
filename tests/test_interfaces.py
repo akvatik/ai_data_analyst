@@ -4,17 +4,13 @@ import os
 import shutil
 import subprocess
 import sys
-from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
-import yaml
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from ai_data_analyst.data_sources import dispatch
-from ai_data_analyst.notebooks.data import query
 from conftest import PROJECT
 
 
@@ -54,51 +50,11 @@ def test_stdio(root):
         "list_knowledge_domains": ({}, "domains", []),
         "get_catalog_overview": ({}, "count", 0),
         "retrieve_context": ({"task": "abc"}, "status", "not_found")}))
-    asyncio.run(verify("data", {
-        "get_source_metadata": ({"source": "unknown"}, "code", "source_not_configured"),
-        "get_table_schema": ({"source": "unknown", "table": "x"}, "code", "source_not_configured"),
-        "execute_approved_query": ({"source": "unknown", "query_id": "x"}, "code", "source_not_configured")}))
-    asyncio.run(verify("notebook", {"build_notebook": ({
-        "name": "temporary.ipynb", "plan": {"task": "Проверка формата", "cells": [
-            {"id": "cell", "source": "Проверка", "kind": "markdown"}]}, "knowledge": []},
-        "status", "validated")}))
-
-
-def test_source_contract(root):
-    class Stub:
-        @contextmanager
-        def connect(self, cfg):
-            yield self
-
-        def metadata(self):
-            return {}
-
-        def schema(self, table):
-            return {"name": table}
-
-        def query(self, sql, *, max_rows, timeout_seconds):
-            assert sql == "SELECT k FROM t"
-            assert max_rows == 1 and timeout_seconds == 2
-            return []
-
-    cfg = dict(adapter="stub", connection_env="FIXTURE", dialect="postgres", tables=["t"],
-               queries={"ok": "SELECT k FROM t", "multiple": "SELECT k FROM t; SELECT k FROM t",
-                        "write": "DELETE FROM t", "unknown": "SELECT k FROM other"},
-               max_rows=1, timeout_seconds=2, allow_metadata=True)
-    (root / "config/sources.yaml").write_text(yaml.safe_dump({"sources": {"s": cfg}}), "utf-8")
-
-    def call(action, name=""):
-        return dispatch(root, "s", action, name, {"stub": Stub()})
-
-    assert call("schema", "other")["code"] == "access_denied"
-    assert call("metadata")["status"] == "ok" and call("schema", "t")["result"]["name"] == "t"
-    assert call("query", "ok")["result"] == []
-    assert call("query", "bad")["code"] == "query_not_allowed"
-    for key in ["multiple", "write", "unknown"]:
-        assert call("query", key)["status"] == "error"
-    assert dispatch(root, "s", "query", "ok")["code"] == "adapter_unavailable"
-    with pytest.raises(RuntimeError, match="source_not_configured"):
-        query("absent", "missing")
+    asyncio.run(verify("metadata", {
+        "list_catalog_tables": ({"catalog": "unknown"}, "code", "catalog_not_configured"),
+        "search_catalog_tables": ({"catalog": "unknown", "text": "x"}, "code", "catalog_not_configured"),
+        "get_table_schema": ({"catalog": "unknown", "table_id": "x"}, "code", "catalog_not_configured"),
+        "get_catalog_overview": ({}, "catalogs", [])}))
 
 
 def test_watch_recovers_from_invalid_edit(root, author, monkeypatch):

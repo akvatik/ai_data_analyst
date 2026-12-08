@@ -7,26 +7,22 @@ import time
 from pathlib import Path
 
 from .config import project_root
-from .knowledge.ingestion import mapping
 from .knowledge.registry import Registry, get_item, overview, validate
+from .metadata_catalog import load_catalogs
 from .models import MODELS
 from .retrieval import Filters, SQLiteSearch
 
 
 def doctor(root):
-    from .data_sources import Sources
-    from .mcp import data, knowledge, notebook
-    from importlib.util import find_spec
-
     with Registry(root).snapshot() as db:
-        data_config = Sources.model_validate(mapping((root / "config/sources.yaml").read_text("utf-8-sig")))
+        catalogs = load_catalogs(root)
         oc = json.loads((root / "opencode.jsonc").read_text("utf-8-sig"))
         commands = {key: (root / spec["command"][0]).is_file() for key, spec in oc["mcp"].items()}
         return {"status": "ok" if all(commands.values()) else "error", "python": sys.version.split()[0],
-                "packages": {p: importlib.metadata.version(p) for p in ("mcp", "nbformat", "pydantic", "sqlglot")},
+                "packages": {p: importlib.metadata.version(p) for p in ("mcp", "nbformat", "pydantic")},
                 "sqlite": sqlite3.sqlite_version, "fts5": db.execute("SELECT count(*) FROM search").fetchone()[0],
                 "catalog": overview(db), "mcp_launchers": commands,
-                "configured_sources": list(data_config.sources), "nbclient": find_spec("nbclient") is not None}
+                "configured_catalogs": list(catalogs.catalogs)}
 
 
 def parser():
@@ -48,11 +44,10 @@ def parser():
     inspect.add_argument("id")
     for p in (listing, inspect):
         p.add_argument("--status", default="approved")
-    run = commands.add_parser("execute-notebook")
-    run.add_argument("input", type=Path)
-    run.add_argument("output", type=Path)
-    run.add_argument("--kernel", required=True)
-    run.add_argument("--timeout", type=int, default=60)
+    notebook = commands.add_parser("notebook")
+    notebook_commands = notebook.add_subparsers(dest="notebook_command", required=True)
+    for name in ("validate", "inspect"):
+        notebook_commands.add_parser(name).add_argument("path", type=Path)
     return cli
 
 
@@ -61,9 +56,11 @@ def emit(value):
 
 
 def run(args):
-    from .notebooks.runtime import execute
-    if args.command == "execute-notebook":
-        return execute(args.input, args.output, args.kernel, args.timeout)
+    if args.command == "notebook":
+        from .notebooks.validation import notebook_report, validate_workspace
+        if args.notebook_command == "validate" and args.path == Path("notebooks"):
+            return validate_workspace(project_root())
+        return notebook_report(args.path, inspect=args.notebook_command == "inspect")
     root = project_root()
     registry = Registry(root)
     if args.command == "validate":
@@ -98,7 +95,7 @@ def main():
     try:
         result = run(parser().parse_args())
         emit(result)
-        return 0 if result.get("status", "ok") in {"ok", "executed"} else 1
+        return 0 if result.get("status", "ok") == "ok" else 1
     except KeyboardInterrupt:
         return 130
     except Exception as exc:
